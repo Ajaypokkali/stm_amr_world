@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# One command for everything:   ros2 run stm_amr_world drive [camera number]
+# Starts Gazebo, opens a CCTV window, and lets you drive from this terminal.
+# Ctrl+C closes all of it.
+cam="${1:-2}"
+extra=("${@:2}")
+wait_s="${START_TIMEOUT:-60}"        # seconds before a stalled start is retried
+log="$(mktemp /tmp/stm_amr_world.XXXX.log)"
+pid=
+
+descendants() { local c; for c in $(pgrep -P "$1"); do echo "$c"; descendants "$c"; done; }
+
+stop_world() {
+  [ -n "$pid" ] || return
+  local all; all="$pid $(descendants "$pid")"      # only what this script started
+  kill -INT -- "-$pid" 2>/dev/null
+  for _ in $(seq 24); do kill -0 $all 2>/dev/null || { pid=; return; }; sleep 0.5; done
+  kill -KILL $all 2>/dev/null; pid=
+}
+
+cleanup() {
+  trap '' INT TERM HUP; trap - EXIT
+  echo; echo "Closing Gazebo and the CCTV window..."
+  stop_world
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+start_world() {
+  : >"$log"
+  setsid ros2 launch stm_amr_world world.launch.py cctv:="$cam" "${extra[@]}" >"$log" 2>&1 </dev/null &
+  pid=$!
+  for _ in $(seq $((wait_s * 2))); do
+    grep -q "Entity creation successful" "$log" && return 0
+    kill -0 "$pid" 2>/dev/null || return 1
+    sleep 0.5
+  done
+  return 1
+}
+
+echo "Starting Gazebo (the first start can take a minute)..."
+ready=
+for try in 1 2 3; do
+  start_world && ready=1 && break
+  cp "$log" "$log.try$try"; stop_world
+  [ "$try" -lt 3 ] && echo "Gazebo stalled while starting, trying again..."
+done
+if [ -z "$ready" ]; then
+  echo "The world did not start. Last lines of $log.try3:"; tail -n 20 "$log.try3"; exit 1
+fi
+
+echo "CCTV window: cam_$cam. If it does not open, run this in another terminal:"
+echo "  ros2 run rqt_image_view rqt_image_view /cctv/cam_$cam/image"
+echo
+echo "Ready. Keep THIS terminal selected while pressing the keys below."
+trap ':' INT        # Ctrl+C stops the keyboard node first, then cleanup runs
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
