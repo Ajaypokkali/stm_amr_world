@@ -1,6 +1,6 @@
 # stm_amr_world
 
-Gazebo world of our college floor for the STM AMR project, built from the portrait walkthrough video.
+Gazebo world of one floor of AB4 for the STM AMR project, built from the portrait walkthrough video.
 Tested on **ROS 2 Jazzy + Gazebo Harmonic**.
 
 ![top view](docs/top_view.png)
@@ -67,40 +67,45 @@ Keep `labels/` and `meshes/` beside the `.sdf`: they hold the sign images and th
 
 ## CCTVs
 
-13 ceiling cameras: `/cctv/cam_N/image` and `/cctv/cam_N/camera_info`, 10 Hz, 800 px wide, pitched down 30 to 33 degrees.
+18 ceiling cameras: `/cctv/cam_N/image` and `/cctv/cam_N/camera_info`, 10 Hz, 800 px wide. Cameras 14 to 18 watch the lifts.
 
 | cam | Covers | x | y | z | roll | pitch | yaw |
 |---|---|---|---|---|---|---|---|
-| 1 | Rest room hall | -29.70 | 4.70 | 2.85 | 0 | 0.582 | -0.908 |
-| 2 | Link corridor, terrace side (robot spawn) | -22.00 | 1.40 | 2.85 | 0 | 0.528 | 0.000 |
-| 3 | Corridor A, first half | -4.00 | 1.40 | 2.85 | 0 | 0.528 | 0.000 |
-| 4 | Corridor A, second half | 14.00 | 1.40 | 2.85 | 0 | 0.528 | 0.000 |
-| 5 | Corner lobby: lifts, labs | 33.40 | 2.50 | 2.85 | 0 | 0.563 | -0.663 |
-| 6 | Corridor B, first half | 34.46 | -2.00 | 2.85 | 0 | 0.530 | -2.094 |
-| 7 | Corridor B, second half, blind corner at Lab 5 | 25.71 | -17.15 | 2.85 | 0 | 0.530 | -2.094 |
-| 8 | Corridor C, first half | 16.54 | -31.44 | 2.85 | 0 | 0.531 | 2.094 |
-| 9 | Corridor C, second half | 8.04 | -16.72 | 2.85 | 0 | 0.535 | 2.094 |
-| 10 | Second wing, terrace side | -20.96 | -1.13 | 2.85 | 0 | 0.535 | -1.047 |
-| 11 | Second wing, glass screen and open hall | -12.96 | -14.99 | 2.85 | 0 | 0.535 | -1.047 |
-| 12 | Second wing, middle lifts | -4.96 | -28.85 | 2.85 | 0 | 0.535 | -1.047 |
-| 13 | Second wing, faculty cabins | 3.04 | -42.70 | 2.85 | 0 | 0.545 | -1.047 |
+| 1 | Rest room hall | -33.70 | 6.20 | 2.85 | 0 | 0.571 | -0.785 |
+| 2 | Link corridor (robot spawn) | -25.00 | 2.00 | 2.85 | 0 | 0.531 | 0.000 |
+| 3 | Corner of A and C, corridor A start | -8.00 | 2.00 | 2.85 | 0 | 0.528 | 0.000 |
+| 4 | Corridor A, middle | 10.00 | 2.00 | 2.85 | 0 | 0.528 | 0.000 |
+| 5 | Corridor A end, west lobby lifts | 28.00 | 2.00 | 2.85 | 0 | 0.525 | 0.000 |
+| 6 | West lobby, along the courtyard | 39.60 | 3.00 | 2.85 | 0 | 0.359 | -1.571 |
+| 7 | West lobby, locker side | 49.40 | -18.40 | 2.85 | 0 | 0.553 | 2.897 |
+| 8 | Corridor B and the bend | 36.50 | -17.00 | 2.85 | 0 | 0.525 | 3.142 |
+| 9 | Corridor C | 14.86 | -17.13 | 2.85 | 0 | 0.528 | 2.374 |
+| 10 | Second wing, terrace | -25.97 | 0.35 | 2.85 | 0 | 0.535 | -1.745 |
+| 11 | Second wing, glass and open hall | -28.75 | -15.41 | 2.85 | 0 | 0.531 | -1.745 |
+| 12 | Second wing, middle | -31.70 | -32.15 | 2.85 | 0 | 0.528 | -1.745 |
+| 13 | Second wing, faculty cabins | -34.83 | -49.88 | 2.85 | 0 | 0.523 | -1.745 |
+| 14 | Lifts 1-2 | 7.20 | 9.70 | 2.85 | 0 | 0.716 | -2.356 |
+| 15 | Lifts 7-8 | -34.65 | -4.52 | 2.85 | 0 | 0.716 | -0.960 |
+| 16 | Lifts 9-10 | -42.01 | -46.28 | 2.85 | 0 | 0.716 | 0.611 |
+| 17 | Lift 11, end of the wing | -40.70 | -69.35 | 2.85 | 0 | 0.700 | 2.356 |
+| 18 | Lifts 5-6, back of the west block | 43.60 | -15.40 | 2.85 | 0 | 0.705 | 0.908 |
 
-Metres and radians. Together they see about 93% of the corridor and lobby floor; about 1% is seen by two cameras.
-The bridge is lazy and Gazebo only renders a camera someone is subscribed to, so unused cameras cost nothing.
-Far away the robot gets small: at 11 m its 25 cm marker is about 25 px wide but only 4 to 5 px tall. Colour blobs still work there; test ArUco range before relying on it.
+Metres and radians. Together they see about 91% of the corridor and lobby floor; about 8% is seen by two cameras.
+A camera only renders while something is subscribed to it, so unused cameras cost nothing.
+Far from a camera the robot's marker is only a few pixels tall. Colour detection may still work there; test ArUco range before relying on it.
 
 ![coverage](docs/cctv_coverage.png)
 
-Rerun `python3 scripts/check_coverage.py` after moving a camera. For a handover zone, move a camera back 1.5 to 2 m so it overlaps the previous one.
+Rerun `python3 scripts/check_coverage.py` after moving a camera.
 
 ## Robot
 
-`guide_bot` (copied unchanged from `corridor.sdf`) spawns at **x=-18, y=1.4, yaw=0**, in view of cam_2 with 18 m of clear corridor ahead.
+`guide_bot` (copied from `corridor.sdf`, with speed limits added: 1 m/s and 2 rad/s, because a 5 m/s command flipped it over) spawns at **x=-20, y=2, yaw=0**, in view of cam_2 with a clear corridor ahead.
 Turn it off with `robot:=false`, or move it with `x:= y:= yaw:=`.
 
 ## Glass
 
-Two places: the glazed screen in the second wing, and one pane across a terrace opening at x=-7.5 to -3.5.
+Two places: the glazed screen in the second wing, and one pane across a terrace opening off the link corridor.
 Only the panes have visibility flag 2, so each simulated sensor can treat glass differently:
 
 ```xml
@@ -114,7 +119,7 @@ Real ToF on glass is messier (partial and angled returns), so treat this as the 
 
 ## People
 
-Four walkers: laps of the courtyard, link corridor to corridor A, length of the second wing, and around the corner lobby lifts.
+Four walkers: laps of the courtyard ring, link corridor to corridor A, length of the second wing, and around the west lobby lifts.
 Gazebo actors have no collision, so the robot can pass through them. Use distance to judge a hit, not contact.
 Paths are the `walker(...)` lines in the generator.
 
@@ -124,30 +129,49 @@ Easiest: put this package next to it in `~/guide_robot_ws/src/` and launch this 
 If you copy the world into `sim_bringup_pkg` instead, copy `worlds/labels/` and `worlds/meshes/` too, and add both to `data_files` in `setup.py`.
 CCTV topics changed from `/cctv_1/image` to `/cctv/cam_1/image`.
 
+## Objects
+
+Plants, chairs, tables, cartons and trolleys stand along the walls. A few things are left in the way on purpose, so the robot has to go around them: two cones (corridor B), a carton (corridor C), a trolley (west side of the ring) and a wet-floor sign (second wing, near the washroom).
+They are fixed in place, and are added for testing, not copied from the video. Move or delete them in the `everyday objects` block of the generator.
+
+## Lifts
+
+Lifts are the way on and off the floor, so they are real openings: 11 of them.
+
+| Lifts | Where | Video |
+|---|---|---|
+| 1, 2 | Lobby off corridor A | |
+| 3, 4 | West block, front | 1:14 |
+| 5, 6 | West block, back | 1:42 |
+| 7, 8 | Second wing, first lobby, far wall | 3:20 |
+| 9, 10 | Second wing, middle lobby, near wall | 4:06 |
+| 11 | End of the second wing: a single lift on the back wall, beside the stairs | 4:36 |
+
+Odd-numbered lifts are open, with a 1.7 m cabin the robot can drive into (1.2 m door). Even-numbered ones are closed.
+Stairs are not modelled; a STAIRS sign marks where they are.
+
 ## What is real and what is estimated
 
+- **Shape:** AB4's outline on the map, matched to the turns in the portrait video. A four-sided ring around the courtyard, plus the long second wing.
 - **Read off signs in the video:** Advanced Networks Laboratory, Digital System Design Laboratory, room 413, Faculty Cabin (two), Gents Rest Room.
-- **Guessed:** every other room name (`LAB 2`, `CLASSROOM 7`...). Their signs were unreadable or absent.
-- **Estimated:** all dimensions. Corridor width is 2.8 m, ceiling 3.0 m, and the courtyard side is 34 m, judged from floor tiles and walking time. Corner angles are taken as 60 degrees.
-- **Not in the video:** room interiors and depths, and the CCTV positions.
-- **Glass:** the screen in the second wing is based on the partition at 3:27 to 3:36. The terrace pane is added for testing.
-- The ceiling is left out so you can see in from above.
-- Doors are left open so the robot can enter rooms.
+- **Washroom in the second wing:** the tiled opening at 4:11, just before the faculty cabins. No sign is readable in the video, so it does not say gents or ladies.
+- **Guessed:** every other room name and all lift numbers.
+- **Estimated:** all lengths, from the satellite view and walking time.
+- **Corridors are 4 m wide on purpose**, so three people and the robot fit side by side.
+- **Rooms are doors and labels only.** Doors are closed and there is nothing behind them.
+- The terrace test pane and the CCTV positions are added, not from the video. The ceiling is left out so you can see in from above.
 
 ## How it was made
 
-1. **Watch the video and note every turn.** For each corridor, write down what is on the left and right, in order, with timestamps.
-2. **Find the shape.** At 2:45 two corridors are visible from one spot, meeting at a sharp corner, so the courtyard is a triangle and not a rectangle.
-3. **Estimate lengths.** Seconds walked x about 1.3 m/s, cross-checked against floor tiles.
-4. **Describe each corridor in its own coordinates.** `(s, d)` = metres along the corridor, metres to its left. In `scripts/generate_world.py`:
+1. **Watch the video and note every turn,** with what is on the left and right.
+2. **Check the shape on a map.** The video alone made the ring look like a triangle; the satellite view showed four sides.
+3. **Describe each corridor in its own coordinates:** `(s, d)` = metres along it, metres to its left. In `scripts/generate_world.py`:
    ```python
-   A = Frame(0, 0, 0)        # origin x, y and heading in degrees
-   room(A, 7, 14, +1, 7.5, [9], 'ADVANCED NETWORKS LAB')
-   #    corridor, from, to, left side, depth, door positions, label
+   C = Frame(LA - LB, -DEPTH, 180 - SLANT)     # start x, y and heading in degrees
+   door(C, 3.5, W, -90, 'CLASSROOM 4')         # 3.5 m along, on the left wall
    ```
-5. **Turn it into SDF.** Every wall is a `<box>` with a `<collision>` (what the robot bumps into) and a `<visual>` (what cameras and GPU lidar see).
-6. **Add plugins.** `Physics`, `Sensors` (needed for cameras and lidar), `SceneBroadcaster` (needed for the GUI), `UserCommands` (needed to spawn robots).
-7. **Bridge to ROS 2.** `config/bridge.yaml` maps Gazebo topics to ROS topics.
+4. **Turn it into SDF.** Every wall is a `<box>` with a `<collision>` (what the robot bumps into) and a `<visual>` (what cameras see).
+5. **Bridge to ROS 2.** `config/bridge.yaml` maps Gazebo topics to ROS topics.
 
 ### Changing something
 
@@ -159,7 +183,7 @@ python3 scripts/generate_world.py
 gz sdf -k worlds/world_university.sdf      # should print "Valid."
 ```
 
-Rename a room: change its label text. Fix a length: change its `from`/`to` numbers. Move a CCTV: edit its `cctv(...)` line. The bridge file is regenerated too.
+Rename a room: change its `door(...)` line. Change corridor width: edit `W`. Change the overall shape: edit `LINK`, `LA`, `DEPTH`, `SLANT` and `LE`. Move a CCTV: edit its `cctv(...)` line. The bridge file is regenerated too.
 
 ## Credits
 
