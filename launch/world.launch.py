@@ -1,4 +1,4 @@
-"""ros2 launch stm_amr_world world.launch.py [headless:=true] [robot:=false] [x:=-18 y:=1.4 yaw:=0] [cctv:=2]"""
+"""ros2 launch stm_amr_world world.launch.py [headless:=true] [robot:=false] [x:=-20 y:=2 yaw:=0] [cctv:=2]"""
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -20,10 +20,10 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('headless', default_value='false', description='run without the GUI'),
         DeclareLaunchArgument('robot', default_value='true', description='spawn guide_bot'),
-        DeclareLaunchArgument('x', default_value='-18.0'),
-        DeclareLaunchArgument('y', default_value='1.4'),
+        DeclareLaunchArgument('x', default_value='-20.0'),
+        DeclareLaunchArgument('y', default_value='2.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        DeclareLaunchArgument('cctv', default_value='0', description='open a window showing this camera, 1-13'),
+        DeclareLaunchArgument('cctv', default_value='0', description='open a window showing this camera, 1-18'),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(
                 get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
