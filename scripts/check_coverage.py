@@ -25,10 +25,15 @@ def region(f, s0, s1, d0, d1):
 
 
 W = g.W
-parts = {'rest room hall': region(g.G, -29.8, -20, -3.8, 4.8),
-         'link corridor': region(g.G, -20, 0, 0, W), 'corridor A': region(g.A, 0, g.L, 0, W),
-         'corner lobby': region(g.G, g.L, 44.8, -5.8, W), 'corridor B': region(g.B, 6, g.L + 2, 0, W),
-         'corridor C': region(g.C, 0, g.L - 1.5, 0, W), 'second wing': region(g.E, 3, 64.3, 0, W)}
+parts = {'rest room hall': region(g.G, -g.LINK - 9.8, -g.LINK, -2.8, 6.3),
+         'link corridor': region(g.Z, 0, g.LINK, 0, W), 'corridor A': region(g.A, 0, g.LA, 0, W),
+         'west lobby': np.concatenate([region(g.G, g.LA, g.LA + 13.8, -4.3, W),
+                                       region(g.G, g.LA, g.LA + 7.2, -10.6, -4.3),
+                                       region(g.G, g.LA, g.LA + 13.5, -g.DEPTH - W, -10.6)]),
+         'corridor B': region(g.B, 0, g.LB, 0, W), 'corridor C': region(g.C, 0, g.LC, 0, W),
+         'second wing': region(g.E, 3, g.LE, 0, W),
+         'lift lobbies': np.concatenate([region(g.A, 0.7, 7.3, W, W + 6)] +
+                                        [region(g.E, s, s + 7, -6, 0) for s in (6, 42, 66)])}
 
 
 def sees(cam, pts):
@@ -90,7 +95,7 @@ for cam in g.cameras:
                 (cam['x'], cam['y']), arrowprops=dict(arrowstyle='->', lw=2))
     ax.text(cam['x'], cam['y'], str(cam['n']), ha='center', va='center', fontsize=11, weight='bold',
             bbox=dict(boxstyle='circle,pad=0.25', fc='white', ec='black'))
-ax.plot(-18, W / 2, '*', ms=17, c='black', label='robot spawn')
+ax.plot(-20, W / 2, '*', ms=17, c='black', label='robot spawn')
 ax.scatter([], [], s=30, c='#d0d0d0', marker='s', label='not seen')
 ax.set_aspect('equal'); ax.legend(loc='lower left', fontsize=12)
 ax.set_title('CCTV floor coverage (each colour is one camera)', fontsize=14)
