@@ -1,0 +1,531 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="guide_bot">
+
+  <!-- ========================================================= -->
+  <!-- 1. FEATURE TOGGLES (flip true/false for ablation tests)   -->
+  <!-- ========================================================= -->
+  <xacro:arg name="use_lidar"      default="true"/>
+  <xacro:arg name="use_realsense"  default="true"/>
+  <xacro:arg name="use_tof_ring"   default="true"/>
+  <xacro:arg name="tof_count"      default="6"/>       <!-- 6 or 4 -->
+  <xacro:arg name="use_ultrasonic" default="true"/>
+  <xacro:arg name="use_pan_cam"    default="false"/>   <!-- provision only -->
+  <xacro:arg name="use_mast"       default="false"/>   <!-- provision only -->
+
+  <!-- ========================================================= -->
+  <!-- 2. PHYSICAL DIMENSIONS (meters — copy to Fusion CAD)      -->
+  <!-- ========================================================= -->
+  <xacro:property name="chassis_radius" value="0.19"/>    <!-- 380 mm diameter -->
+  <xacro:property name="wheel_radius"   value="0.05"/>    <!-- 100 mm wheels -->
+  <xacro:property name="wheel_width"    value="0.035"/>
+  <xacro:property name="wheel_sep"      value="0.32"/>    <!-- 320 mm track -->
+  <xacro:property name="caster_radius"  value="0.025"/>
+
+  <!-- Heights relative to base_link (wheel axle = 0.05m above floor) -->
+  <xacro:property name="deck1_z"        value="0.02"/>    <!-- 70 mm above floor -->
+  <xacro:property name="sensor_ring_z"  value="0.10"/>    <!-- 150 mm above floor -->
+  <xacro:property name="deck2_z"        value="0.17"/>    <!-- 220 mm above floor -->
+  <xacro:property name="realsense_z"    value="0.20"/>    <!-- 250 mm above floor -->
+  <xacro:property name="lidar_z"        value="0.26"/>    <!-- 310 mm above floor -->
+  <xacro:property name="pan_cam_z"      value="0.35"/>    <!-- 400 mm if enabled -->
+  <xacro:property name="mast_height"    value="0.60"/>
+
+  <!-- ========================================================= -->
+  <!-- 3. INERTIA MACROS                                         -->
+  <!-- ========================================================= -->
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r + h*h)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r + h*h)/12.0}" iyz="0"
+               izz="${m*r*r/2.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y + z*z)/12.0}" ixy="0" ixz="0"
+               iyy="${m*(x*x + z*z)/12.0}" iyz="0"
+               izz="${m*(x*x + y*y)/12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${2*m*r*r/5.0}" ixy="0" ixz="0"
+               iyy="${2*m*r*r/5.0}" iyz="0"
+               izz="${2*m*r*r/5.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <material name="dark_grey"><color rgba="0.20 0.22 0.25 1.0"/></material>
+  <material name="slate"><color rgba="0.35 0.42 0.50 1.0"/></material>
+  <material name="blue"><color rgba="0.12 0.35 0.72 1.0"/></material>
+  <material name="orange"><color rgba="0.88 0.45 0.12 1.0"/></material>
+  <material name="green"><color rgba="0.15 0.70 0.30 1.0"/></material>
+  <material name="red"><color rgba="0.80 0.18 0.18 1.0"/></material>
+  <material name="black"><color rgba="0.08 0.08 0.08 1.0"/></material>
+
+  <!-- ========================================================= -->
+  <!-- 4. BASE FOOTPRINT & 2-DECK HYBRID CHASSIS                 -->
+  <!-- ========================================================= -->
+  <link name="base_footprint"/>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <!-- Deck 1: 5mm MDF/plywood lower plate -->
+    <visual name="deck1_vis">
+      <origin xyz="0 0 ${deck1_z}"/>
+      <geometry><cylinder radius="${chassis_radius}" length="0.008"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <collision name="deck1_col">
+      <origin xyz="0 0 ${deck1_z}"/>
+      <geometry><cylinder radius="${chassis_radius}" length="0.008"/></geometry>
+    </collision>
+    <!-- Deck 2: 5mm MDF/plywood electronics plate -->
+    <visual name="deck2_vis">
+      <origin xyz="0 0 ${deck2_z}"/>
+      <geometry><cylinder radius="${chassis_radius}" length="0.008"/></geometry>
+      <material name="slate"/>
+    </visual>
+    <collision name="deck2_col">
+      <origin xyz="0 0 ${deck2_z}"/>
+      <geometry><cylinder radius="${chassis_radius}" length="0.008"/></geometry>
+    </collision>
+    <!-- 4 M4 threaded-rod / standoff spacers -->
+    <visual name="rod_fl"><origin xyz="0.11 0.11 0.095"/><geometry><cylinder radius="0.006" length="0.15"/></geometry><material name="black"/></visual>
+    <visual name="rod_fr"><origin xyz="0.11 -0.11 0.095"/><geometry><cylinder radius="0.006" length="0.15"/></geometry><material name="black"/></visual>
+    <visual name="rod_rl"><origin xyz="-0.11 0.11 0.095"/><geometry><cylinder radius="0.006" length="0.15"/></geometry><material name="black"/></visual>
+    <visual name="rod_rr"><origin xyz="-0.11 -0.11 0.095"/><geometry><cylinder radius="0.006" length="0.15"/></geometry><material name="black"/></visual>
+    <!-- Realistic mass (~4.2 kg without mast) -->
+    <inertial>
+      <origin xyz="0 0 0.055"/>
+      <mass value="4.2"/>
+      <inertia ixx="0.050" ixy="0" ixz="0" iyy="0.050" iyz="0" izz="0.075"/>
+    </inertial>
+  </link>
+
+  <!-- OPTIONAL PROVISION: Future Rear Tablet Mast (disabled by default) -->
+  <xacro:if value="$(arg use_mast)">
+    <link name="human_mast_link">
+      <visual name="mast_pole">
+        <origin xyz="0 0 ${mast_height/2.0}"/>
+        <geometry><box size="0.025 0.025 ${mast_height}"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
+      <collision name="mast_col">
+        <origin xyz="0 0 ${mast_height/2.0}"/>
+        <geometry><box size="0.025 0.025 ${mast_height}"/></geometry>
+      </collision>
+      <visual name="tablet_dock">
+        <origin xyz="-0.04 0 ${mast_height}" rpy="0 -0.785 0"/>
+        <geometry><box size="0.015 0.22 0.15"/></geometry>
+        <material name="blue"/>
+      </visual>
+      <xacro:box_inertia m="0.8" x="0.08" y="0.22" z="${mast_height}"/>
+    </link>
+    <joint name="human_mast_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="human_mast_link"/>
+      <origin xyz="-0.14 0 ${deck2_z}"/>
+    </joint>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 5. DRIVE WHEELS & CASTERS                                 -->
+  <!-- ========================================================= -->
+  <xacro:macro name="drive_wheel" params="name y_pos">
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <xacro:cylinder_inertia m="0.40" r="${wheel_radius}" h="${wheel_width}"/>
+    </link>
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="0 ${y_pos} 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+    <gazebo reference="${name}_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+  </xacro:macro>
+
+  <xacro:drive_wheel name="left_wheel"  y_pos="${wheel_sep/2.0}"/>
+  <xacro:drive_wheel name="right_wheel" y_pos="${-wheel_sep/2.0}"/>
+
+  <xacro:macro name="caster_wheel" params="name x_pos">
+    <link name="${name}_link">
+      <visual><geometry><sphere radius="${caster_radius}"/></geometry><material name="dark_grey"/></visual>
+      <collision><geometry><sphere radius="${caster_radius}"/></geometry></collision>
+      <xacro:sphere_inertia m="0.12" r="${caster_radius}"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${x_pos} 0 ${-(wheel_radius - caster_radius)}"/>
+    </joint>
+    <gazebo reference="${name}_link"><mu1>0.01</mu1><mu2>0.01</mu2></gazebo>
+  </xacro:macro>
+
+  <xacro:caster_wheel name="front_caster" x_pos="0.14"/>
+  <xacro:caster_wheel name="rear_caster"  x_pos="-0.14"/>
+
+  <!-- ========================================================= -->
+  <!-- 6. IMU (Deck 2 center)                                    -->
+  <!-- ========================================================= -->
+  <link name="imu_link">
+    <visual><geometry><box size="0.025 0.025 0.01"/></geometry><material name="green"/></visual>
+    <xacro:box_inertia m="0.02" x="0.025" y="0.025" z="0.01"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 ${deck2_z + 0.01}"/>
+  </joint>
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>50</update_rate>
+      <topic>/imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+    </sensor>
+  </gazebo>
+
+  <!-- ========================================================= -->
+  <!-- 7. 2D LiDAR BASELINE (unobstructed 360 deg on Deck 2)     -->
+  <!-- ========================================================= -->
+  <xacro:if value="$(arg use_lidar)">
+    <link name="lidar_link">
+      <visual name="pedestal">
+        <origin xyz="0 0 -0.04"/>
+        <geometry><cylinder radius="0.022" length="0.08"/></geometry>
+        <material name="black"/>
+      </visual>
+      <visual name="scanner">
+        <geometry><cylinder radius="0.038" length="0.04"/></geometry>
+        <material name="red"/>
+      </visual>
+      <collision><geometry><cylinder radius="0.038" length="0.04"/></geometry></collision>
+      <xacro:cylinder_inertia m="0.25" r="0.038" h="0.04"/>
+    </link>
+    <joint name="lidar_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="lidar_link"/>
+      <origin xyz="0.0 0 ${lidar_z}"/>
+    </joint>
+    <gazebo reference="lidar_link">
+      <sensor name="lidar_2d" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>true</visualize>
+        <topic>/scan</topic>
+        <gz_frame_id>lidar_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+          </scan>
+          <range><min>0.20</min><max>12.0</max><resolution>0.01</resolution></range>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 8. REALSENSE RGB-D FRONT MOUNT                            -->
+  <!-- ========================================================= -->
+  <xacro:if value="$(arg use_realsense)">
+    <!-- B-CAMS-IMX Module: Sony IMX335 (RGB only, 87 deg FoV) + VL53L5CX (8x8 ToF, 45x45 deg FoV) -->
+    <link name="bcams_link">
+      <visual><geometry><box size="0.020 0.045 0.030"/></geometry><material name="blue"/></visual>
+      <collision><geometry><box size="0.020 0.045 0.030"/></geometry></collision>
+      <xacro:box_inertia m="0.03" x="0.020" y="0.045" z="0.030"/>
+    </link>
+    <joint name="bcams_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="bcams_link"/>
+      <origin xyz="0.185 0 ${realsense_z}" rpy="0 0.0 0"/>
+    </joint>
+    <gazebo reference="bcams_link">
+      <!-- 1) Sony IMX335 RGB-Only Camera (no stereo depth) -->
+      <sensor name="bcams_imx335" type="camera">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <topic>/bcams/image</topic>
+        <gz_frame_id>bcams_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.518</horizontal_fov>
+          <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>15.0</far></clip>
+        </camera>
+      </sensor>
+      <!-- 2) Co-mounted VL53L5CX 8x8 Multizone ToF (45x45 deg FoV, 3.5m max, 15 Hz) -->
+      <sensor name="bcams_vl53l5cx" type="gpu_lidar">
+        <always_on>true</always_on>
+        <update_rate>15</update_rate>
+        <topic>/bcams/tof_8x8</topic>
+        <gz_frame_id>bcams_link</gz_frame_id>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>8</samples>
+              <min_angle>-0.3927</min_angle>
+              <max_angle>0.3927</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>8</samples>
+              <min_angle>-0.3927</min_angle>
+              <max_angle>0.3927</max_angle>
+            </vertical>
+          </scan>
+          <range><min>0.02</min><max>3.5</max><resolution>0.01</resolution></range>
+          <noise><type>gaussian</type><mean>0.0</mean><stddev>0.015</stddev></noise>
+        </lidar>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 9. 4x or 6x VL53L0X ToF RING (25 deg cone, 2.0m max)      -->
+  <!-- ========================================================= -->
+  <xacro:if value="$(arg use_tof_ring)">
+    <xacro:macro name="tof_sensor" params="idx angle_rad">
+      <link name="tof_${idx}_link">
+        <visual><geometry><box size="0.010 0.018 0.018"/></geometry><material name="orange"/></visual>
+        <xacro:box_inertia m="0.008" x="0.010" y="0.018" z="0.018"/>
+      </link>
+      <joint name="tof_${idx}_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="tof_${idx}_link"/>
+        <origin xyz="${0.195 * cos(angle_rad)} ${0.195 * sin(angle_rad)} ${sensor_ring_z}"
+                rpy="0 0 ${angle_rad}"/>
+      </joint>
+      <gazebo reference="tof_${idx}_link">
+        <sensor name="tof_${idx}" type="gpu_lidar">
+          <always_on>true</always_on>
+          <update_rate>20</update_rate>
+          <topic>/tof/sensor_${idx}</topic>
+          <gz_frame_id>tof_${idx}_link</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>3</samples>
+                <min_angle>-0.218</min_angle>
+                <max_angle>0.218</max_angle>
+              </horizontal>
+            </scan>
+            <range><min>0.03</min><max>2.0</max><resolution>0.01</resolution></range>
+            <noise><type>gaussian</type><mean>0.0</mean><stddev>0.02</stddev></noise>
+          </lidar>
+        </sensor>
+      </gazebo>
+    </xacro:macro>
+
+    <!-- 6-sensor seamless 195-deg front fan: +/-30, +/-57, +/-85 deg -->
+    <xacro:if value="${$(arg tof_count) == 6}">
+      <xacro:tof_sensor idx="0" angle_rad="0.5236"/>
+      <xacro:tof_sensor idx="1" angle_rad="-0.5236"/>
+      <xacro:tof_sensor idx="2" angle_rad="0.9948"/>
+      <xacro:tof_sensor idx="3" angle_rad="-0.9948"/>
+      <xacro:tof_sensor idx="4" angle_rad="1.4835"/>
+      <xacro:tof_sensor idx="5" angle_rad="-1.4835"/>
+    </xacro:if>
+
+    <!-- 4-sensor lean: +/-20, +/-65 deg -->
+    <xacro:if value="${$(arg tof_count) == 4}">
+      <xacro:tof_sensor idx="0" angle_rad="0.3491"/>
+      <xacro:tof_sensor idx="1" angle_rad="-0.3491"/>
+      <xacro:tof_sensor idx="2" angle_rad="1.1345"/>
+      <xacro:tof_sensor idx="3" angle_rad="-1.1345"/>
+    </xacro:if>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 10. 3x ULTRASONIC SENSORS (front, +/-60 deg, 4.0m max)    -->
+  <!-- ========================================================= -->
+  <xacro:if value="$(arg use_ultrasonic)">
+    <xacro:macro name="ultrasonic_sensor" params="name angle_rad">
+      <link name="us_${name}_link">
+        <visual><geometry><box size="0.015 0.045 0.020"/></geometry><material name="green"/></visual>
+        <xacro:box_inertia m="0.015" x="0.015" y="0.045" z="0.02"/>
+      </link>
+      <joint name="us_${name}_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="us_${name}_link"/>
+        <origin xyz="${0.195 * cos(angle_rad)} ${0.195 * sin(angle_rad)} ${sensor_ring_z - 0.04}"
+                rpy="0 0 ${angle_rad}"/>
+      </joint>
+      <gazebo reference="us_${name}_link">
+        <sensor name="us_${name}" type="gpu_lidar">
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <topic>/ultrasonic/${name}</topic>
+          <gz_frame_id>us_${name}_link</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal>
+                <samples>5</samples>
+                <min_angle>-0.2618</min_angle>
+                <max_angle>0.2618</max_angle>
+              </horizontal>
+            </scan>
+            <range><min>0.04</min><max>4.0</max><resolution>0.01</resolution></range>
+            <noise><type>gaussian</type><mean>0.0</mean><stddev>0.02</stddev></noise>
+          </lidar>
+        </sensor>
+      </gazebo>
+    </xacro:macro>
+
+    <xacro:ultrasonic_sensor name="front" angle_rad="0.0"/>
+    <xacro:ultrasonic_sensor name="left"  angle_rad="0.7854"/>
+    <xacro:ultrasonic_sensor name="right" angle_rad="-0.7854"/>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 11. OPTIONAL PROVISION: PAN-SERVO CAM (disabled default)  -->
+  <!-- ========================================================= -->
+  <xacro:if value="$(arg use_pan_cam)">
+    <link name="pan_post_link">
+      <visual><origin xyz="0 0 0.09"/><geometry><cylinder radius="0.012" length="0.18"/></geometry><material name="dark_grey"/></visual>
+      <xacro:cylinder_inertia m="0.05" r="0.012" h="0.18"/>
+    </link>
+    <joint name="pan_post_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="pan_post_link"/>
+      <origin xyz="0.10 0 ${deck2_z}"/>
+    </joint>
+    <link name="pan_cam_link">
+      <visual><geometry><box size="0.035 0.045 0.035"/></geometry><material name="orange"/></visual>
+      <xacro:box_inertia m="0.06" x="0.035" y="0.045" z="0.035"/>
+    </link>
+    <joint name="pan_servo_joint" type="revolute">
+      <parent link="pan_post_link"/>
+      <child link="pan_cam_link"/>
+      <origin xyz="0 0 0.18"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-1.309" upper="1.309" effort="5.0" velocity="2.5"/>
+      <dynamics damping="0.15" friction="0.02"/>
+    </joint>
+    <gazebo reference="pan_cam_link">
+      <sensor name="pan_cam" type="camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <topic>/pan_cam/image</topic>
+        <gz_frame_id>pan_cam_link</gz_frame_id>
+        <camera>
+          <horizontal_fov>1.25</horizontal_fov>
+          <image><width>320</width><height>240</height><format>R8G8B8</format></image>
+          <clip><near>0.1</near><far>15.0</far></clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ========================================================= -->
+  <!-- 12. GAZEBO HARMONIC PLUGINS                               -->
+  <!-- ========================================================= -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_sep}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <max_linear_acceleration>1.0</max_linear_acceleration>
+      <max_angular_acceleration>2.0</max_angular_acceleration>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+      <xacro:if value="$(arg use_pan_cam)">
+        <joint_name>pan_servo_joint</joint_name>
+      </xacro:if>
+    </plugin>
+
+    <xacro:if value="$(arg use_pan_cam)">
+      <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>pan_servo_joint</joint_name>
+        <topic>/pan_servo/cmd_pos</topic>
+        <p_gain>2.5</p_gain>
+        <i_gain>0.05</i_gain>
+        <d_gain>0.15</d_gain>
+      </plugin>
+    </xacro:if>
+  </gazebo>
+
+
+  <!-- ================= 2-COLOR CCTV TRACKING BEACON ================= -->
+  <link name="cctv_beacon_plate">
+    <visual>
+      <geometry><box size="0.34 0.14 0.01"/></geometry>
+      <material name="beacon_base_mat"><color rgba="0.08 0.08 0.08 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="cctv_beacon_plate_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="cctv_beacon_plate"/>
+    <origin xyz="0.0 0.0 0.30" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="cctv_beacon_plate">
+    <material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.08 0.08 0.08 1</diffuse></material>
+  </gazebo>
+
+  <link name="beacon_front_cyan">
+    <visual>
+      <geometry><cylinder radius="0.048" length="0.02"/></geometry>
+      <material name="beacon_cyan_mat"><color rgba="0.0 1.0 1.0 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="beacon_front_cyan_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="beacon_front_cyan"/>
+    <origin xyz="0.12 0.0 0.315" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="beacon_front_cyan">
+    <material>
+      <ambient>0 1 1 1</ambient><diffuse>0 1 1 1</diffuse><emissive>0 1 1 1</emissive>
+    </material>
+  </gazebo>
+
+  <link name="beacon_rear_magenta">
+    <visual>
+      <geometry><cylinder radius="0.048" length="0.02"/></geometry>
+      <material name="beacon_magenta_mat"><color rgba="1.0 0.0 1.0 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="beacon_rear_magenta_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="beacon_rear_magenta"/>
+    <origin xyz="-0.12 0.0 0.315" rpy="0 0 0"/>
+  </joint>
+  <gazebo reference="beacon_rear_magenta">
+    <material>
+      <ambient>1 0 1 1</ambient><diffuse>1 0 1 1</diffuse><emissive>1 0 1 1</emissive>
+    </material>
+  </gazebo>
+</robot>

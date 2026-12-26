@@ -1,0 +1,10 @@
+image: floor_map.png
+resolution: 0.25
+origin:
+- -50.0
+- -74.0
+- 0.0
+width_cells: 412
+height_cells: 348
+robot_radius: 0.24
+soft_halo: 0.45

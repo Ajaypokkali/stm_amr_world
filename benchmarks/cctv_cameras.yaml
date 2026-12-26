@@ -1,0 +1,217 @@
+cameras:
+  cctv_1:
+    pose:
+    - -33.6859
+    - 6.1859
+    - 2.85
+    - 0.0
+    - 0.5708
+    - -0.7854
+    topic: /cctv/cam_1/image
+    width: 800
+    height: 424
+    hfov: 1.2217
+  cctv_2:
+    pose:
+    - -24.98
+    - 2.0
+    - 2.85
+    - 0.0
+    - 0.5314
+    - 0.0
+    topic: /cctv/cam_2/image
+    width: 800
+    height: 528
+    hfov: 1.117
+  cctv_3:
+    pose:
+    - -7.98
+    - 2.0
+    - 2.85
+    - 0.0
+    - 0.528
+    - 0.0
+    topic: /cctv/cam_3/image
+    width: 800
+    height: 536
+    hfov: 1.117
+  cctv_4:
+    pose:
+    - 10.02
+    - 2.0
+    - 2.85
+    - 0.0
+    - 0.528
+    - 0.0
+    topic: /cctv/cam_4/image
+    width: 800
+    height: 536
+    hfov: 1.117
+  cctv_5:
+    pose:
+    - 28.02
+    - 2.0
+    - 2.85
+    - 0.0
+    - 0.5249
+    - 0.0
+    topic: /cctv/cam_5/image
+    width: 800
+    height: 544
+    hfov: 1.117
+  cctv_6:
+    pose:
+    - 39.6
+    - 2.98
+    - 2.85
+    - 0.0
+    - 0.3588
+    - -1.5708
+    topic: /cctv/cam_6/image
+    width: 800
+    height: 272
+    hfov: 1.0821
+  cctv_7:
+    pose:
+    - 49.3806
+    - -18.3952
+    - 2.85
+    - 0.0
+    - 0.5525
+    - 2.8972
+    topic: /cctv/cam_7/image
+    width: 800
+    height: 448
+    hfov: 1.2217
+  cctv_8:
+    pose:
+    - 36.48
+    - -17.0
+    - 2.85
+    - 0.0
+    - 0.5249
+    - 3.1416
+    topic: /cctv/cam_8/image
+    width: 800
+    height: 544
+    hfov: 1.117
+  cctv_9:
+    pose:
+    - 14.8486
+    - -17.1191
+    - 2.85
+    - 0.0
+    - 0.528
+    - 2.3736
+    topic: /cctv/cam_9/image
+    width: 800
+    height: 536
+    hfov: 1.117
+  cctv_10:
+    pose:
+    - -25.9735
+    - 0.3273
+    - 2.85
+    - 0.0
+    - 0.5352
+    - -1.7453
+    topic: /cctv/cam_10/image
+    width: 800
+    height: 528
+    hfov: 1.117
+  cctv_11:
+    pose:
+    - -28.7515
+    - -15.4297
+    - 2.85
+    - 0.0
+    - 0.5314
+    - -1.7453
+    topic: /cctv/cam_11/image
+    width: 800
+    height: 528
+    hfov: 1.117
+  cctv_12:
+    pose:
+    - -31.7035
+    - -32.1707
+    - 2.85
+    - 0.0
+    - 0.528
+    - -1.7453
+    topic: /cctv/cam_12/image
+    width: 800
+    height: 536
+    hfov: 1.117
+  cctv_13:
+    pose:
+    - -34.8295
+    - -49.8977
+    - 2.85
+    - 0.0
+    - 0.5235
+    - -1.7453
+    topic: /cctv/cam_13/image
+    width: 800
+    height: 544
+    hfov: 1.117
+  cctv_14:
+    pose:
+    - 7.1859
+    - 9.6859
+    - 2.85
+    - 0.0
+    - 0.7158
+    - -2.3562
+    topic: /cctv/cam_14/image
+    width: 800
+    height: 304
+    hfov: 1.3963
+  cctv_15:
+    pose:
+    - -34.6355
+    - -4.5364
+    - 2.85
+    - 0.0
+    - 0.7158
+    - -0.9599
+    topic: /cctv/cam_15/image
+    width: 800
+    height: 304
+    hfov: 1.3963
+  cctv_16:
+    pose:
+    - -41.9926
+    - -46.2645
+    - 2.85
+    - 0.0
+    - 0.7158
+    - 0.6109
+    topic: /cctv/cam_16/image
+    width: 800
+    height: 304
+    hfov: 1.3963
+  cctv_17:
+    pose:
+    - -40.7111
+    - -69.3399
+    - 2.85
+    - 0.0
+    - 0.6996
+    - 2.3562
+    topic: /cctv/cam_17/image
+    width: 800
+    height: 328
+    hfov: 1.3963
+  cctv_18:
+    pose:
+    - 43.6123
+    - -15.3842
+    - 2.85
+    - 0.0
+    - 0.7047
+    - 0.9076
+    topic: /cctv/cam_18/image
+    width: 800
+    height: 320
+    hfov: 1.3963

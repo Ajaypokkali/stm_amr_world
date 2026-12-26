@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(stm_amr_world)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY worlds models launch config DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/drive DESTINATION lib/${PROJECT_NAME})
+ament_package()
